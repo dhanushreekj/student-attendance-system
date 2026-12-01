@@ -1,0 +1,77 @@
+# ---------- Tier 3: Database (MariaDB) ----------
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: db-pvc
+  namespace: attendance
+spec:
+  accessModes: ["ReadWriteOnce"]
+  resources:
+    requests:
+      storage: 1Gi
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: database
+  namespace: attendance
+  labels: { app: database, tier: database }
+spec:
+  replicas: 1
+  strategy:
+    type: Recreate          # only one pod may use the volume at a time
+  selector:
+    matchLabels: { app: database }
+  template:
+    metadata:
+      labels: { app: database, tier: database }
+    spec:
+      containers:
+        - name: mariadb
+          image: mariadb:10.11
+          ports:
+            - containerPort: 3306
+          env:
+            - name: TZ                # CURDATE() uses local (IST) date
+              value: Asia/Kolkata
+            - name: MARIADB_DATABASE
+              valueFrom: { configMapKeyRef: { name: app-config, key: DB_NAME } }
+          envFrom:
+            - secretRef: { name: db-secret }
+          volumeMounts:
+            - name: db-data
+              mountPath: /var/lib/mysql
+            - name: init-script
+              mountPath: /docker-entrypoint-initdb.d
+          readinessProbe:
+            exec:
+              command: ["healthcheck.sh", "--connect", "--innodb_initialized"]
+            initialDelaySeconds: 15
+            periodSeconds: 10
+          livenessProbe:
+            exec:
+              command: ["healthcheck.sh", "--connect"]
+            initialDelaySeconds: 60
+            periodSeconds: 20
+          resources:
+            requests: { cpu: 100m, memory: 256Mi }
+            limits: { memory: 512Mi }
+      volumes:
+        - name: db-data
+          persistentVolumeClaim:
+            claimName: db-pvc
+        - name: init-script
+          configMap:
+            name: db-init-script
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: database          # backend connects to DB_HOST=database
+  namespace: attendance
+spec:
+  type: ClusterIP         # internal only
+  selector: { app: database }
+  ports:
+    - port: 3306
+      targetPort: 3306

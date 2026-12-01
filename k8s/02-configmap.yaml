@@ -1,0 +1,11 @@
+# Non-secret settings shared by the backend and database.
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: app-config
+  namespace: attendance
+data:
+  DB_HOST: database
+  DB_PORT: "3306"
+  DB_NAME: student_attendance
+  PORT: "5000"

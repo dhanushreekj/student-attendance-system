@@ -1,0 +1,20 @@
+# Ingress: reach the app at http://attendance.local instead of <node-ip>:30080
+# Requires: minikube addons enable ingress
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: attendance-ingress
+  namespace: attendance
+spec:
+  ingressClassName: nginx
+  rules:
+    - host: attendance.local
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: frontend      # frontend nginx forwards /api/ to the backend
+                port:
+                  number: 80

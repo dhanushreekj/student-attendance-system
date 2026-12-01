@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Student Attendance System</title>
+    <link rel="stylesheet" href="style.css?v=1.3">
+</head>
+
+<body>
+
+    <header>
+        <h1>Student Attendance System</h1>
+        <p>Manage Students and Track Attendance</p>
+    </header>
+
+    <main>
+
+        <section class="card">
+            <h2>Add New Student</h2>
+
+            <form id="studentForm">
+                <input type="text" id="studentId"
+                    placeholder="Student ID" required>
+
+                <input type="text" id="studentName"
+                    placeholder="Student Name" required>
+
+                <button type="submit">Add Student</button>
+            </form>
+        </section>
+
+        <section class="card">
+            <h2>Student List</h2>
+
+            <table>
+                <thead>
+                    <tr>
+                        <th>Student ID</th>
+                        <th>Name</th>
+                        <th>Attendance</th>
+                    </tr>
+                </thead>
+
+                <tbody id="studentList">
+                </tbody>
+            </table>
+        </section>
+
+    </main>
+
+    <footer>
+        <p>
+            Frontend pod: <span id="frontendPod">…</span>
+            &nbsp;|&nbsp;
+            Backend pod: <span id="backendPod">…</span>
+        </p>
+        <p class="footer-note">Refresh the page to see Kubernetes balance requests across replicas.</p>
+    </footer>
+
+    <script src="script.js?v=1.3"></script>
+
+</body>
+</html>
