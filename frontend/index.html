@@ -4,50 +4,116 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Student Attendance System</title>
-    <link rel="stylesheet" href="style.css?v=1.3">
+    <link rel="stylesheet" href="style.css?v=1.4">
 </head>
 
 <body>
 
     <header>
         <h1>Student Attendance System</h1>
-        <p>Manage Students and Track Attendance</p>
+        <p>Manage students and track attendance &middot; minimum required: <strong><span id="requiredPercent">85</span>%</strong></p>
     </header>
 
     <main>
 
+        <!-- Summary cards -->
+        <section class="stats">
+            <div class="stat">
+                <span class="stat-label">Total students</span>
+                <span class="stat-value" id="statTotal">0</span>
+            </div>
+            <div class="stat stat-green">
+                <span class="stat-label">Present <span class="stat-date">today</span></span>
+                <span class="stat-value" id="statPresent">0</span>
+            </div>
+            <div class="stat stat-red">
+                <span class="stat-label">Absent <span class="stat-date">today</span></span>
+                <span class="stat-value" id="statAbsent">0</span>
+            </div>
+            <div class="stat stat-amber">
+                <span class="stat-label">Below <span class="required">85</span>%</span>
+                <span class="stat-value" id="statBelow">0</span>
+            </div>
+        </section>
+
+        <!-- Add student -->
         <section class="card">
             <h2>Add New Student</h2>
-
             <form id="studentForm">
-                <input type="text" id="studentId"
-                    placeholder="Student ID" required>
-
-                <input type="text" id="studentName"
-                    placeholder="Student Name" required>
-
-                <button type="submit">Add Student</button>
+                <input type="text" id="studentId" placeholder="Student ID (e.g. 1RV25MC050)" required>
+                <input type="text" id="studentName" placeholder="Student Name" required>
+                <button type="submit" class="btn btn-primary">Add Student</button>
             </form>
         </section>
 
+        <!-- Student list -->
         <section class="card">
-            <h2>Student List</h2>
+            <div class="list-header">
+                <h2>Student List</h2>
+                <div class="toolbar">
+                    <label class="field">
+                        <span>Attendance date</span>
+                        <input type="date" id="attendanceDate">
+                    </label>
+                    <label class="field">
+                        <span>Search</span>
+                        <input type="search" id="search" placeholder="ID or name">
+                    </label>
+                </div>
+            </div>
 
-            <table>
-                <thead>
-                    <tr>
-                        <th>Student ID</th>
-                        <th>Name</th>
-                        <th>Attendance</th>
-                    </tr>
-                </thead>
-
-                <tbody id="studentList">
-                </tbody>
-            </table>
+            <div class="table-wrap">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Student ID</th>
+                            <th>Name</th>
+                            <th>Attendance</th>
+                            <th>Status <span class="stat-date">today</span></th>
+                            <th>Mark</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody id="studentList"></tbody>
+                </table>
+            </div>
+            <p class="empty" id="emptyMessage" hidden>No students found.</p>
         </section>
 
     </main>
+
+    <!-- Details dialog -->
+    <dialog id="detailsDialog">
+        <div class="dialog-head">
+            <h2 id="detailsTitle">Student</h2>
+            <button class="icon-btn" data-close aria-label="Close">&times;</button>
+        </div>
+        <div id="detailsBody"></div>
+    </dialog>
+
+    <!-- Edit dialog -->
+    <dialog id="editDialog">
+        <form id="editForm" method="dialog">
+            <div class="dialog-head">
+                <h2>Edit Student</h2>
+                <button type="button" class="icon-btn" data-close aria-label="Close">&times;</button>
+            </div>
+            <label class="field">
+                <span>Student ID</span>
+                <input type="text" id="editId" disabled>
+            </label>
+            <label class="field">
+                <span>Student Name</span>
+                <input type="text" id="editName" required>
+            </label>
+            <div class="dialog-actions">
+                <button type="button" class="btn btn-light" data-close>Cancel</button>
+                <button type="submit" class="btn btn-primary">Save</button>
+            </div>
+        </form>
+    </dialog>
+
+    <div id="toast" role="status" aria-live="polite"></div>
 
     <footer>
         <p>
@@ -58,7 +124,7 @@
         <p class="footer-note">Refresh the page to see Kubernetes balance requests across replicas.</p>
     </footer>
 
-    <script src="script.js?v=1.3"></script>
+    <script src="script.js?v=1.4"></script>
 
 </body>
 </html>

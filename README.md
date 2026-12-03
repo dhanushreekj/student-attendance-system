@@ -50,15 +50,32 @@ k8s/
   08-backend-hpa.yaml      HorizontalPodAutoscaler: backend 2-6 pods at 50% CPU
 ```
 
+## Features
+
+- Add, edit and delete students; search by ID or name
+- Mark Present / Absent for today or any past date (pick the date above the list)
+- Summary cards: total students, present / absent on the chosen date, students below 85%
+- Attendance % bar per student, plus how many classes in a row they must attend to reach **85%**, or how many they can still miss
+- Details window: dates absent and full history, where any record can be changed or removed
+- Footer shows which frontend and backend pod served the page (load balancing)
+
 ## REST API
 
-| Method | Endpoint          | Purpose                                   |
-|--------|-------------------|-------------------------------------------|
-| GET    | `/api/students`   | List students                             |
-| POST   | `/api/students`   | Add student `{student_id, student_name}`  |
-| POST   | `/api/attendance` | Mark today's attendance `{student_id, status: "Present"\|"Absent"}` |
-| GET    | `/api/attendance` | List attendance records                   |
-| GET    | `/api/pod-info`   | Name of the backend pod that answered (shown in the page footer) |
+| Method | Endpoint | Purpose |
+|--------|----------|---------|
+| GET    | `/api/students` | List students |
+| POST   | `/api/students` | Add student `{student_id, student_name}` |
+| PUT    | `/api/students/:id` | Rename student `{student_name}` |
+| DELETE | `/api/students/:id` | Delete student and their attendance |
+| GET    | `/api/students/:id/attendance` | One student's attendance history |
+| POST   | `/api/attendance` | Mark attendance `{student_id, status, date?}` (date defaults to today; same day again = change) |
+| GET    | `/api/attendance` | All attendance records |
+| PUT    | `/api/attendance/:id` | Change one record's status `{status}` |
+| DELETE | `/api/attendance/:id` | Remove one record |
+| GET    | `/api/summary?date=YYYY-MM-DD` | Per-student totals, %, absent dates, classes needed for 85%, status on the date |
+| GET    | `/api/pod-info` | Name of the backend pod that answered |
+
+**85% rule:** with `P` classes present out of `T`, a student needs `ceil((85·T − 100·P) / 15)` more classes in a row to reach 85%, and can miss `floor((100·P − 85·T) / 85)` classes while staying at or above it.
 
 ## Run with Docker Compose
 
@@ -93,10 +110,10 @@ Open **http://attendance.local**, or `http://$(minikube ip):30080` through the N
 ### Build and publish the images
 
 ```bash
-docker build -t dhanushreekj/attendance-backend:1.2 ./backend
-docker build -t dhanushreekj/attendance-frontend:1.3 ./frontend
-docker push dhanushreekj/attendance-backend:1.2
-docker push dhanushreekj/attendance-frontend:1.3
+docker build -t dhanushreekj/attendance-backend:1.3 ./backend
+docker build -t dhanushreekj/attendance-frontend:1.4 ./frontend
+docker push dhanushreekj/attendance-backend:1.3
+docker push dhanushreekj/attendance-frontend:1.4
 ```
 
 ## Kubernetes features demonstrated
